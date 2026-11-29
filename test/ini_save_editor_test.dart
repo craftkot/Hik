@@ -119,6 +119,25 @@ void main() {
     expect(found.map((f) => f.key), ['HP']);
   });
 
+  test('unsupported sections hide fields until a valid header', () {
+    const source = 'root=1\r\n[Player]\r\nhp=10\r\n'
+        '[Игрок]\r\nhp=20\r\n[broken\r\ngold=30\r\n'
+        '[ ]\r\nmana=40\r\n[Inventory]\r\ngold=50';
+    final fields = IniSaveEditor.inspect(source);
+    expect(fields.map((f) => f.displayPath),
+        ['root', 'Player / hp', 'Inventory / gold']);
+    expect(IniSaveEditor.changeNumber(source, fields.last, '99'),
+        source.replaceFirst('gold=50', 'gold=99'));
+  });
+
+  test('rejects stale field after its section becomes unsupported', () {
+    const source = '[Player]\nhp=10\n';
+    final field = IniSaveEditor.inspect(source).single;
+    const changed = '[Игрок!]\nhp=10\n';
+    expect(() => IniSaveEditor.changeNumber(changed, field, '99'),
+        throwsStateError);
+  });
+
   test('max fields bounds inspection while preserving file content', () {
     final source = List.generate(300, (i) => 'field$i=$i').join('\n');
     final found = IniSaveEditor.inspect(source, max: 15);
