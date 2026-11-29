@@ -39,7 +39,8 @@ class BinarySaveEditor {
         throw const FormatException('Нужно конечное дробное число');
       }
       bytes.setFloat32(0, parsed, format.endian);
-      if (!bytes.getFloat32(0, format.endian).isFinite) {
+      final encoded = bytes.getFloat32(0, format.endian);
+      if (!encoded.isFinite || (parsed != 0 && encoded == 0)) {
         throw const FormatException('Число не помещается в Float32');
       }
     } else {
