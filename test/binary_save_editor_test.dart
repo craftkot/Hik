@@ -71,6 +71,26 @@ void main() {
     expect(bytes, [100, 0, 0, 0]);
   });
 
+  test('Float32 rejects nonzero values rounded to zero in either endian', () {
+    for (final format in [
+      SaveNumberFormat.float32Little,
+      SaveNumberFormat.float32Big,
+    ]) {
+      for (final value in ['1e-46', '-1e-46']) {
+        expect(() => BinarySaveEditor.encode(value, format),
+            throwsFormatException);
+      }
+      expect(BinarySaveEditor.encode('0', format), [0, 0, 0, 0]);
+      expect(BinarySaveEditor.encode('1e-45', format),
+          isNot(equals([0, 0, 0, 0])));
+      final original = Uint8List(4);
+      expect(() => BinarySaveEditor.patch(original,
+          offset: 0, expected: '0', replacement: '1e-46', format: format),
+          throwsFormatException);
+      expect(original, [0, 0, 0, 0]);
+    }
+  });
+
   test('Reject invalid, overflowing and non-finite numeric input', () {
     expect(() => BinarySaveEditor.encode(
         'hello', SaveNumberFormat.int32Little), throwsFormatException);

@@ -1,7 +1,7 @@
 name: game_lab
 description: EHTID Game Lab - local single-player game files workspace.
 publish_to: none
-version: 0.4.54-alpha.1+62
+version: 0.4.55-alpha.1+63
 
 environment:
   sdk: '>=3.5.0 <4.0.0'
