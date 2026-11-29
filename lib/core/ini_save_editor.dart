@@ -60,6 +60,7 @@ class IniSaveEditor {
     }
     final fields = <IniSaveField>[];
     var section = '';
+    var sectionSupported = true;
     var cursor = 0;
     var lineIndex = 0;
     var continuation = false;
@@ -77,8 +78,15 @@ class IniSaveEditor {
       final header = _section.firstMatch(line);
       if (header != null) {
         section = header.group(1)!.trim();
+        sectionSupported = section.isNotEmpty;
         return;
       }
+      // Do not attribute fields in unknown sections to the preceding section.
+      if (line.trimLeft().startsWith('[')) {
+        sectionSupported = false;
+        return;
+      }
+      if (!sectionSupported) return;
       final match = _keyValue.firstMatch(line);
       if (match == null) return;
       final value = match.group(2)!;
