@@ -38,6 +38,11 @@ class BinarySaveEditor {
       if (parsed == null || !parsed.isFinite) {
         throw const FormatException('Нужно конечное дробное число');
       }
+      // Parsing to double can itself underflow before Float32 conversion.
+      final significand = raw.split(RegExp('[eE]')).first;
+      if (parsed == 0 && RegExp('[1-9]').hasMatch(significand)) {
+        throw const FormatException('Число не помещается в Float32');
+      }
       bytes.setFloat32(0, parsed, format.endian);
       final encoded = bytes.getFloat32(0, format.endian);
       if (!encoded.isFinite || (parsed != 0 && encoded == 0)) {

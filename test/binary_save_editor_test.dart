@@ -76,16 +76,17 @@ void main() {
       SaveNumberFormat.float32Little,
       SaveNumberFormat.float32Big,
     ]) {
-      for (final value in ['1e-46', '-1e-46']) {
+      for (final value in ['1e-46', '-1e-46', '1e-400', '-1e-400']) {
         expect(() => BinarySaveEditor.encode(value, format),
             throwsFormatException);
       }
       expect(BinarySaveEditor.encode('0', format), [0, 0, 0, 0]);
+      expect(BinarySaveEditor.encode('0.000e-400', format), [0, 0, 0, 0]);
       expect(BinarySaveEditor.encode('1e-45', format),
           isNot(equals([0, 0, 0, 0])));
       final original = Uint8List(4);
       expect(() => BinarySaveEditor.patch(original,
-          offset: 0, expected: '0', replacement: '1e-46', format: format),
+          offset: 0, expected: '0', replacement: '1e-400', format: format),
           throwsFormatException);
       expect(original, [0, 0, 0, 0]);
     }
