@@ -51,6 +51,11 @@ class GzipSaveCodec {
     if (compressed.length < 18) {
       throw const FormatException('Неполный GZIP-заголовок или хвост');
     }
+    // RFC 1952 reserves the upper three FLG bits. Never edit a stream
+    // whose header signals an unknown extension.
+    if ((compressed[3] & 0xe0) != 0) {
+      throw const FormatException('GZIP содержит зарезервированные флаги');
+    }
     final output = _BoundedGzipSink(maxBytes);
     try {
       final decoder = gzip.decoder.startChunkedConversion(output);

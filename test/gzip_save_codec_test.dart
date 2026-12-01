@@ -55,6 +55,20 @@ void main() {
         throwsFormatException);
   });
 
+  test('Reserved GZIP flags are rejected before decoding', () {
+    final plain = Uint8List.fromList(utf8.encode('{"coins":100}'));
+    final valid = GzipSaveCodec.encode(plain);
+    for (final flag in [0x20, 0x40, 0x80, 0xe0]) {
+      final invalid = Uint8List.fromList(valid);
+      invalid[3] |= flag;
+      expect(() => GzipSaveCodec.decode(invalid), throwsFormatException);
+    }
+    final textFlag = Uint8List.fromList(valid);
+    textFlag[3] |= 0x01;
+    expect(GzipSaveCodec.decode(textFlag), plain);
+    expect(GzipSaveCodec.decode(valid), plain);
+  });
+
   test('Expanded GZIP size limit defeats highly compressible bombs', () {
     final bomb = Uint8List.fromList(
         gzip.encode(Uint8List(GzipSaveCodec.maxBytes + 1)));
